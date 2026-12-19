@@ -2,6 +2,8 @@
 const path = require('node:path');
 // Piezas de Electron: app (la aplicación), Menu (menús) y Tray (icono junto al reloj)
 const { app, Menu, Tray } = require('electron');
+// Nuestros textos en cada idioma
+const { idiomaActual, textos, cambiarIdioma } = require('./textos');
 
 // El icono se guarda aquí afuera; si no, JavaScript lo borraría y desaparecería
 let icono = null;
@@ -43,6 +45,42 @@ function alternarVentana(ventana) {
   else mostrar(ventana);
 }
 
+// Arma el menú del clic derecho en el idioma actual
+function ponerMenu(ventana) {
+  // Textos del idioma actual
+  const t = textos();
+  // Opción para un idioma: "codigo" es "es" o "en"; "nombre" es como se lee en el menú
+  const opcionIdioma = (codigo, nombre) => ({
+    // Nombre del idioma
+    label: nombre,
+    // Opción de tipo "elige una"
+    type: 'radio',
+    // Marcada si es el idioma actual
+    checked: idiomaActual() === codigo,
+    // Al elegirla, guarda el idioma y vuelve a armar el menú
+    click: () => { cambiarIdioma(codigo); ponerMenu(ventana); },
+  // Fin de la opción
+  });
+  // Crea el menú y se lo pone al icono
+  icono.setContextMenu(Menu.buildFromTemplate([
+    // Reproducir o pausar
+    { label: t.alternar, click: () => controlar(ventana, 'alternar') },
+    // Canción siguiente
+    { label: t.siguiente, click: () => controlar(ventana, 'siguiente') },
+    // Canción anterior
+    { label: t.anterior, click: () => controlar(ventana, 'anterior') },
+    // Línea divisoria
+    { type: 'separator' },
+    // Mostrar u ocultar la ventana
+    { label: t.mostrarOcultar, click: () => alternarVentana(ventana) },
+    // Submenú para elegir idioma; cada uno se muestra en su propio idioma
+    { label: t.idioma, submenu: [opcionIdioma('es', 'Español'), opcionIdioma('en', 'English')] },
+    // Cerrar la app de verdad
+    { label: t.salir, click: () => app.quit() },
+  // Fin del menú
+  ]));
+}
+
 // Crea el icono con su menú
 function crearBandeja(ventana) {
   // Si ya existe, no crea otro
@@ -51,22 +89,8 @@ function crearBandeja(ventana) {
   icono = new Tray(path.join(__dirname, 'iconos', 'bandeja.png'));
   // Texto al pasar el mouse
   icono.setToolTip('Encore');
-  // Arma el menú del clic derecho
-  icono.setContextMenu(Menu.buildFromTemplate([
-    // Reproducir o pausar
-    { label: 'Reproducir / Pausar', click: () => controlar(ventana, 'alternar') },
-    // Canción siguiente
-    { label: 'Siguiente', click: () => controlar(ventana, 'siguiente') },
-    // Canción anterior
-    { label: 'Anterior', click: () => controlar(ventana, 'anterior') },
-    // Línea divisoria
-    { type: 'separator' },
-    // Mostrar u ocultar la ventana
-    { label: 'Mostrar / Ocultar', click: () => alternarVentana(ventana) },
-    // Cerrar la app de verdad
-    { label: 'Salir', click: () => app.quit() },
-  // Fin del menú
-  ]));
+  // Le pone el menú
+  ponerMenu(ventana);
   // Clic normal en el icono: muestra u oculta la ventana
   icono.on('click', () => alternarVentana(ventana));
 }

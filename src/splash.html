@@ -1,6 +1,6 @@
 <!-- Indica que es HTML moderno -->
 <!DOCTYPE html>
-<!-- Página en español -->
+<!-- Inicio de la página; preload.js pone los textos y el idioma -->
 <html lang="es">
 <!-- Datos de la página que no se ven -->
 <head>
@@ -19,11 +19,11 @@
   <!-- Nombre de la app -->
   <h1>Encore</h1>
   <!-- Mensaje que cambia según el estado -->
-  <p id="mensaje" role="status">Preparando el reproductor…</p>
+  <p id="mensaje" role="status" data-texto="preparando"></p>
   <!-- Barra de carga animada -->
   <div id="barra" class="barra"></div>
   <!-- Botón escondido; solo aparece si algo falla -->
-  <button id="reintentar" hidden>Reintentar</button>
+  <button id="reintentar" data-texto="reintentar" hidden></button>
   <!-- Código de esta página -->
   <script src="splash.js"></script>
 <!-- Fin de lo que se ve -->

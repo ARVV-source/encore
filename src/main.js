@@ -9,6 +9,8 @@ const path = require('node:path');
 const { app, BrowserWindow, components, ipcMain, session, shell } = require('electron');
 // Nuestras funciones para leer y guardar config.json
 const { leerConfig, guardarConfig } = require('./config');
+// Nuestros textos en cada idioma
+const { idiomaActual, textos } = require('./textos');
 // Nuestro icono de la bandeja
 const { crearBandeja, mostrar } = require('./bandeja');
 
@@ -138,7 +140,7 @@ function reiniciar() {
 // Prepara el DRM y decide qué pantalla sigue
 async function preparar() {
   // Pone el splash en modo de carga
-  mostrarEstado('Preparando el reproductor…');
+  mostrarEstado(textos().preparando);
   // Puede fallar, por ejemplo sin internet
   try {
     // Espera a que el DRM esté listo
@@ -157,7 +159,7 @@ async function preparar() {
     // Deja el detalle en la terminal
     console.error('No se pudo preparar el DRM:', error, error.errors ?? '');
     // Muestra el error y el botón de reintentar
-    mostrarEstado('No se pudo preparar el reproductor. Revisa tu internet e inténtalo de nuevo.', true);
+    mostrarEstado(textos().errorPreparar, true);
     // No sigue: nunca se abre el reproductor sin DRM
     return;
   }
@@ -250,6 +252,8 @@ function vigilarInicioDeSesion() {
   });
 }
 
+// Cuando una página local pide sus textos, le responde con el idioma actual
+ipcMain.on('textos', (evento) => { evento.returnValue = { idioma: idiomaActual(), textos: textos() }; });
 // Cuando se presiona "Reintentar", vuelve a preparar
 ipcMain.on('splash:reintentar', preparar);
 // Cuando se presiona "Iniciar sesión", abre el reproductor

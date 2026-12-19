@@ -1,6 +1,6 @@
 <!-- Indica que es HTML moderno -->
 <!DOCTYPE html>
-<!-- Página en español -->
+<!-- Inicio de la página; preload.js pone los textos y el idioma -->
 <html lang="es">
 <!-- Datos de la página que no se ven -->
 <head>
@@ -17,11 +17,11 @@
 <!-- Lo que se ve -->
 <body>
   <!-- Saludo -->
-  <h1>Bienvenido a Encore</h1>
+  <h1 data-texto="bienvenida"></h1>
   <!-- Explica qué va a pasar -->
-  <p>Inicia sesión con tu cuenta para escuchar tu música.<br>Solo lo haces una vez.</p>
+  <p><span data-texto="explicacion"></span><br><span data-texto="unaVez"></span></p>
   <!-- Botón que abre el reproductor para iniciar sesión -->
-  <button id="entrar">Iniciar sesión</button>
+  <button id="entrar" data-texto="iniciarSesion"></button>
   <!-- Código de esta página -->
   <script src="welcome.js"></script>
 <!-- Fin de lo que se ve -->
