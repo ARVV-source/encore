@@ -1,0 +1,32 @@
+<!-- Indica que es HTML moderno -->
+<!DOCTYPE html>
+<!-- Página en español -->
+<html lang="es">
+<!-- Datos de la página que no se ven -->
+<head>
+  <!-- Permite acentos y eñes -->
+  <meta charset="utf-8">
+  <!-- Seguridad: solo se cargan archivos de la propia app -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <!-- Nombre de la ventana -->
+  <title>Encore</title>
+  <!-- Estilos compartidos -->
+  <link rel="stylesheet" href="estilos.css">
+<!-- Fin de los datos -->
+</head>
+<!-- Lo que se ve -->
+<body>
+  <!-- Nombre de la app -->
+  <h1>Encore</h1>
+  <!-- Mensaje que cambia según el estado -->
+  <p id="mensaje" role="status">Preparando el reproductor…</p>
+  <!-- Barra de carga animada -->
+  <div id="barra" class="barra"></div>
+  <!-- Botón escondido; solo aparece si algo falla -->
+  <button id="reintentar" hidden>Reintentar</button>
+  <!-- Código de esta página -->
+  <script src="splash.js"></script>
+<!-- Fin de lo que se ve -->
+</body>
+<!-- Fin de la página -->
+</html>

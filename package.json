@@ -1,0 +1,14 @@
+{
+  "name": "encore",
+  "productName": "Encore",
+  "version": "0.1.0",
+  "description": "Cliente de escritorio personal para escuchar música",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "github:castlabs/electron-releases#v45.5.0+wvcus"
+  }
+}
