@@ -1,0 +1,22 @@
+# Identificador único de la app; Windows lo usa para reconocerla
+appId: com.encore.app
+# Electron que se empaqueta: el de castLabs que instaló npm. Sin esto se descargaría el normal, que no trae DRM
+electronDist: node_modules/electron/dist
+# Este programa corre al final del empaquetado, antes de crear el instalador
+afterSign: firmar-drm.js
+# Archivos de la app que van dentro del instalador
+files:
+  # Todo nuestro código
+  - src/**/*
+  # Nombre, versión y archivo de arranque
+  - package.json
+# Opciones de Windows
+win:
+  # Icono del programa; electron-builder lo convierte a .ico
+  icon: src/iconos/encore.png
+  # Tipo de instalador: un .exe normal
+  target: nsis
+# Opciones del instalador de Windows
+nsis:
+  # Nombre del instalador; ${version} se cambia por la versión de package.json
+  artifactName: Encore-Setup-${version}.exe
