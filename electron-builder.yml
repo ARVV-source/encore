@@ -14,9 +14,22 @@ files:
 win:
   # Icono del programa; electron-builder lo convierte a .ico
   icon: src/iconos/encore.png
-  # Tipo de instalador: un .exe normal
-  target: nsis
-# Opciones del instalador de Windows
+  # Tipos de instalador: un .exe normal (nsis) y un .msi (para empresas o para quien lo prefiera)
+  # Los dos usan la misma app ya firmada, así que la firma DRM se hace una sola vez
+  target:
+    # Instalador .exe
+    - nsis
+    # Instalador .msi
+    - msi
+# Opciones del instalador .exe
 nsis:
   # Nombre del instalador; ${version} se cambia por la versión de package.json
   artifactName: Encore-Setup-${version}.exe
+# Opciones del instalador .msi
+msi:
+  # Nombre del instalador .msi
+  artifactName: Encore-${version}.msi
+  # Crea acceso directo en el escritorio, igual que el .exe
+  createDesktopShortcut: true
+  # Crea acceso directo en el menú Inicio
+  createStartMenuShortcut: true

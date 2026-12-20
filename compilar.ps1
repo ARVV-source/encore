@@ -57,5 +57,5 @@ if ($LASTEXITCODE -ne 0) {
 
 # Lee la version de package.json para decir el nombre exacto del instalador
 $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-# Mensaje final con la ruta del instalador
-Write-Host "Listo: dist\Encore-Setup-$version.exe" -ForegroundColor Green
+# Mensaje final con la ruta de los dos instaladores
+Write-Host "Listo: dist\Encore-Setup-$version.exe y dist\Encore-$version.msi" -ForegroundColor Green

@@ -2,7 +2,17 @@
   "name": "encore",
   "productName": "Encore",
   "version": "0.1.0",
-  "description": "Cliente de escritorio personal para escuchar música",
+  "description": "Desktop music player for Windows and Linux with DRM playback, tray controls and media keys",
+  "author": "ARVV-source",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/ARVV-source/encore#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ARVV-source/encore.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ARVV-source/encore/issues"
+  },
   "main": "src/main.js",
   "private": true,
   "scripts": {
