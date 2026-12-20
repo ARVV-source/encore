@@ -1,0 +1,133 @@
+/* Applies to every element */
+* {
+  /* Border and padding count inside the width */
+  box-sizing: border-box;
+  /* Removes the margins the browser adds */
+  margin: 0;
+}
+
+/* The page body */
+body {
+  /* Takes the full height of the window */
+  height: 100vh;
+  /* Lays out the elements with flexbox */
+  display: flex;
+  /* One below the other */
+  flex-direction: column;
+  /* Centered horizontally */
+  align-items: center;
+  /* Centered vertically */
+  justify-content: center;
+  /* Space between elements */
+  gap: 18px;
+  /* Space from the window edges */
+  padding: 24px;
+  /* Dark background */
+  background: #17151c;
+  /* Light text */
+  color: #f4f1f8;
+  /* Uses the system font */
+  font-family: system-ui, sans-serif;
+  /* Centered text */
+  text-align: center;
+  /* Lets you drag the window from anywhere, because it has no title bar */
+  -webkit-app-region: drag;
+  /* Keeps the text from being selected while dragging */
+  user-select: none;
+}
+
+/* Title with the app name */
+h1 {
+  /* Font size */
+  font-size: 30px;
+  /* Font weight */
+  font-weight: 650;
+}
+
+/* Regular text */
+p {
+  /* A bit dimmer than the title */
+  color: #b9b2c6;
+  /* Font size */
+  font-size: 14px;
+  /* Space between lines */
+  line-height: 1.5;
+}
+
+/* Loading bar: the track */
+.bar {
+  /* Track width */
+  width: 180px;
+  /* Track height */
+  height: 4px;
+  /* Rounded ends */
+  border-radius: 2px;
+  /* Track color */
+  background: #322d3d;
+  /* Hides whatever goes outside the track */
+  overflow: hidden;
+}
+
+/* Loading bar: the moving part */
+.bar::after {
+  /* Needed for the element to exist */
+  content: '';
+  /* Behaves as a box */
+  display: block;
+  /* Takes 40% of the track */
+  width: 40%;
+  /* Same height as the track */
+  height: 100%;
+  /* Accent color */
+  background: #f0a35e;
+  /* Repeats the "slide" animation every 1.2 seconds */
+  animation: slide 1.2s ease-in-out infinite;
+}
+
+/* Loading bar animation */
+@keyframes slide {
+  /* Starts outside the track, on the left */
+  from { transform: translateX(-100%); }
+  /* Ends outside the track, on the right */
+  to { transform: translateX(250%); }
+}
+
+/* Buttons */
+button {
+  /* The button does not drag the window: it can be pressed */
+  -webkit-app-region: no-drag;
+  /* Inner space: vertical and horizontal */
+  padding: 10px 22px;
+  /* No border */
+  border: 0;
+  /* Rounded corners */
+  border-radius: 8px;
+  /* Accent color */
+  background: #f0a35e;
+  /* Dark text for contrast */
+  color: #221708;
+  /* Same font as the page, 14 px, semi-bold */
+  font: 600 14px system-ui, sans-serif;
+  /* Shows the hand cursor on hover */
+  cursor: pointer;
+}
+
+/* Button on mouse hover */
+button:hover {
+  /* A bit lighter */
+  background: #f7b67d;
+}
+
+/* Button selected with the keyboard */
+button:focus-visible {
+  /* Visible outline */
+  outline: 2px solid #f4f1f8;
+  /* Away from the button */
+  outline-offset: 3px;
+}
+
+/* Any element with the "hidden" attribute */
+[hidden] {
+  /* Not shown, even if another rule says otherwise */
+  display: none !important;
+}

@@ -1,2 +1,2 @@
-// Busca el botón y, al presionarlo, avisa al proceso principal
-document.getElementById('entrar').addEventListener('click', () => window.encore.iniciarSesion());
+// Finds the button and, when it is pressed, tells the main process
+document.getElementById('sign-in').addEventListener('click', () => window.encore.signIn());

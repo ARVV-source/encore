@@ -1,30 +1,30 @@
-<!-- Indica que es HTML moderno -->
+<!-- Marks it as modern HTML -->
 <!DOCTYPE html>
-<!-- Inicio de la página; preload.js pone los textos y el idioma -->
-<html lang="es">
-<!-- Datos de la página que no se ven -->
+<!-- Start of the page; preload.js sets the strings and the language -->
+<html lang="en">
+<!-- Page data that is not visible -->
 <head>
-  <!-- Permite acentos y eñes -->
+  <!-- Allows accents and other special characters -->
   <meta charset="utf-8">
-  <!-- Seguridad: solo se cargan archivos de la propia app -->
+  <!-- Security: only files from the app itself are loaded -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
-  <!-- Nombre de la ventana -->
+  <!-- Window name -->
   <title>Encore</title>
-  <!-- Estilos compartidos -->
-  <link rel="stylesheet" href="estilos.css">
-<!-- Fin de los datos -->
+  <!-- Shared styles -->
+  <link rel="stylesheet" href="styles.css">
+<!-- End of the data -->
 </head>
-<!-- Lo que se ve -->
+<!-- What is visible -->
 <body>
-  <!-- Saludo -->
-  <h1 data-texto="bienvenida"></h1>
-  <!-- Explica qué va a pasar -->
-  <p><span data-texto="explicacion"></span><br><span data-texto="unaVez"></span></p>
-  <!-- Botón que abre el reproductor para iniciar sesión -->
-  <button id="entrar" data-texto="iniciarSesion"></button>
-  <!-- Código de esta página -->
+  <!-- Greeting -->
+  <h1 data-string="welcome"></h1>
+  <!-- Explains what will happen -->
+  <p><span data-string="explanation"></span><br><span data-string="onlyOnce"></span></p>
+  <!-- Button that opens the player to sign in -->
+  <button id="sign-in" data-string="signIn"></button>
+  <!-- Code for this page -->
   <script src="welcome.js"></script>
-<!-- Fin de lo que se ve -->
+<!-- End of what is visible -->
 </body>
-<!-- Fin de la página -->
+<!-- End of the page -->
 </html>

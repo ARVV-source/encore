@@ -1,32 +1,32 @@
-<!-- Indica que es HTML moderno -->
+<!-- Marks it as modern HTML -->
 <!DOCTYPE html>
-<!-- Inicio de la página; preload.js pone los textos y el idioma -->
-<html lang="es">
-<!-- Datos de la página que no se ven -->
+<!-- Start of the page; preload.js sets the strings and the language -->
+<html lang="en">
+<!-- Page data that is not visible -->
 <head>
-  <!-- Permite acentos y eñes -->
+  <!-- Allows accents and other special characters -->
   <meta charset="utf-8">
-  <!-- Seguridad: solo se cargan archivos de la propia app -->
+  <!-- Security: only files from the app itself are loaded -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
-  <!-- Nombre de la ventana -->
+  <!-- Window name -->
   <title>Encore</title>
-  <!-- Estilos compartidos -->
-  <link rel="stylesheet" href="estilos.css">
-<!-- Fin de los datos -->
+  <!-- Shared styles -->
+  <link rel="stylesheet" href="styles.css">
+<!-- End of the data -->
 </head>
-<!-- Lo que se ve -->
+<!-- What is visible -->
 <body>
-  <!-- Nombre de la app -->
+  <!-- App name -->
   <h1>Encore</h1>
-  <!-- Mensaje que cambia según el estado -->
-  <p id="mensaje" role="status" data-texto="preparando"></p>
-  <!-- Barra de carga animada -->
-  <div id="barra" class="barra"></div>
-  <!-- Botón escondido; solo aparece si algo falla -->
-  <button id="reintentar" data-texto="reintentar" hidden></button>
-  <!-- Código de esta página -->
+  <!-- Message that changes with the status -->
+  <p id="message" role="status" data-string="preparing"></p>
+  <!-- Animated loading bar -->
+  <div id="bar" class="bar"></div>
+  <!-- Hidden button; only shows up if something fails -->
+  <button id="retry" data-string="retry" hidden></button>
+  <!-- Code for this page -->
   <script src="splash.js"></script>
-<!-- Fin de lo que se ve -->
+<!-- End of what is visible -->
 </body>
-<!-- Fin de la página -->
+<!-- End of the page -->
 </html>

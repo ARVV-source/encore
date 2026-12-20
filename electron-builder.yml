@@ -1,35 +1,35 @@
-# Identificador único de la app; Windows lo usa para reconocerla
+# Unique app identifier; Windows uses it to recognize the app
 appId: com.encore.app
-# Electron que se empaqueta: el de castLabs que instaló npm. Sin esto se descargaría el normal, que no trae DRM
+# Electron to package: the castLabs build that npm installed. Without this, the stock one (no DRM) would be downloaded
 electronDist: node_modules/electron/dist
-# Este programa corre al final del empaquetado, antes de crear el instalador
-afterSign: firmar-drm.js
-# Archivos de la app que van dentro del instalador
+# This script runs at the end of packaging, before the installers are created
+afterSign: sign-drm.js
+# App files that go inside the installer
 files:
-  # Todo nuestro código
+  # All our code
   - src/**/*
-  # Nombre, versión y archivo de arranque
+  # Name, version and entry point
   - package.json
-# Opciones de Windows
+# Windows options
 win:
-  # Icono del programa; electron-builder lo convierte a .ico
-  icon: src/iconos/encore.png
-  # Tipos de instalador: un .exe normal (nsis) y un .msi (para empresas o para quien lo prefiera)
-  # Los dos usan la misma app ya firmada, así que la firma DRM se hace una sola vez
+  # Program icon; electron-builder turns it into an .ico
+  icon: src/icons/encore.png
+  # Installer types: a regular .exe (nsis) and an .msi (for companies or anyone who prefers it)
+  # Both use the same signed app, so the DRM signature is done only once
   target:
-    # Instalador .exe
+    # .exe installer
     - nsis
-    # Instalador .msi
+    # .msi installer
     - msi
-# Opciones del instalador .exe
+# .exe installer options
 nsis:
-  # Nombre del instalador; ${version} se cambia por la versión de package.json
+  # Installer name; ${version} becomes the version from package.json
   artifactName: Encore-Setup-${version}.exe
-# Opciones del instalador .msi
+# .msi installer options
 msi:
-  # Nombre del instalador .msi
+  # .msi installer name
   artifactName: Encore-${version}.msi
-  # Crea acceso directo en el escritorio, igual que el .exe
+  # Creates a desktop shortcut, like the .exe
   createDesktopShortcut: true
-  # Crea acceso directo en el menú Inicio
+  # Creates a Start menu shortcut
   createStartMenuShortcut: true

@@ -1,25 +1,25 @@
-// contextBridge pasa funciones a la página de forma segura; ipcRenderer manda mensajes al proceso principal
+// contextBridge safely passes functions to the page; ipcRenderer sends messages to the main process
 const { contextBridge, ipcRenderer } = require('electron');
 
-// Pide al proceso principal el idioma y sus textos, y espera la respuesta antes de mostrar la página
-const { idioma, textos } = ipcRenderer.sendSync('textos');
+// Asks the main process for the language and its strings, and waits for the answer before showing the page
+const { language, strings } = ipcRenderer.sendSync('strings');
 
-// Cuando la página ya existe, le pone los textos
+// When the page exists, fills in its strings
 window.addEventListener('DOMContentLoaded', () => {
-  // Indica el idioma de la página (lo usan los lectores de pantalla)
-  document.documentElement.lang = idioma;
-  // Busca cada elemento con "data-texto" y le pone el texto que le toca
-  for (const elemento of document.querySelectorAll('[data-texto]')) elemento.textContent = textos[elemento.dataset.texto];
-// Fin de la función
+  // Sets the page language (screen readers use it)
+  document.documentElement.lang = language;
+  // Finds every element with "data-string" and gives it its string
+  for (const element of document.querySelectorAll('[data-string]')) element.textContent = strings[element.dataset.string];
+// End of the function
 });
 
-// Crea "window.encore" en nuestras páginas locales, solo con estas tres funciones
+// Creates "window.encore" in our local pages, with only these three functions
 contextBridge.exposeInMainWorld('encore', {
-  // Pide volver a intentar la preparación del reproductor
-  reintentar: () => ipcRenderer.send('splash:reintentar'),
-  // Avisa que se presionó el botón "Iniciar sesión"
-  iniciarSesion: () => ipcRenderer.send('welcome:iniciar-sesion'),
-  // Ejecuta "funcion" cada vez que el proceso principal manda un estado nuevo
-  alCambiarEstado: (funcion) => ipcRenderer.on('splash:estado', (_evento, estado) => funcion(estado)),
-// Fin de la lista de funciones
+  // Asks to retry preparing the player
+  retry: () => ipcRenderer.send('splash:retry'),
+  // Reports that the "Sign in" button was pressed
+  signIn: () => ipcRenderer.send('welcome:sign-in'),
+  // Runs "callback" every time the main process sends a new status
+  onStatus: (callback) => ipcRenderer.on('splash:status', (_event, status) => callback(status)),
+// End of the function list
 });

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/iconos/encore.png" width="128" alt="Icono de Encore">
+  <img src="src/icons/encore.png" width="128" alt="Icono de Encore">
 </p>
 
 <h1 align="center">Encore</h1>
@@ -115,9 +115,11 @@ npm start
 
 Encore usa [Electron for Content Security](https://github.com/castlabs/electron-releases) de castLabs, una versión de Electron que incluye Widevine. `npm install` la baja por ti.
 
-### Instaladores de Windows
+### Armar tus propios instaladores de Windows
 
-En Windows, Widevine solo reproduce canciones completas si la app tiene **firma VMP**. castLabs la da gratis con su [servicio EVS](https://github.com/castlabs/electron-releases/wiki/EVS):
+> **¿Solo quieres usar Encore? Sáltate esto.** Los instaladores de la página de [Releases](https://github.com/ARVV-source/encore/releases) ya vienen firmados y reproducen canciones completas para todos.
+
+En Windows, Widevine solo reproduce canciones completas si la app tiene **firma VMP**. Si compilas Encore tú mismo, la firmas con tu propia cuenta gratis del [servicio EVS](https://github.com/castlabs/electron-releases/wiki/EVS) de castLabs:
 
 1. Instala el cliente de EVS en un entorno virtual de Python:
    ```powershell
@@ -130,7 +132,7 @@ En Windows, Widevine solo reproduce canciones completas si la app tiene **firma 
    ```
 3. Compila:
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\compilar.ps1
+   powershell -ExecutionPolicy Bypass -File .\build.ps1
    ```
    El script renueva tu sesión de EVS (solo pide la contraseña si caducó), arma la app, la firma y crea los dos instaladores en `dist/`.
 

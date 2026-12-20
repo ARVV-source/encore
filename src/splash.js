@@ -1,20 +1,20 @@
-// Busca el texto del mensaje
-const mensaje = document.getElementById('mensaje');
-// Busca la barra de carga
-const barra = document.getElementById('barra');
-// Busca el botón de reintentar
-const boton = document.getElementById('reintentar');
+// Finds the message text
+const message = document.getElementById('message');
+// Finds the loading bar
+const bar = document.getElementById('bar');
+// Finds the retry button
+const button = document.getElementById('retry');
 
-// Cada vez que el proceso principal manda un estado, actualiza la pantalla
-window.encore.alCambiarEstado((estado) => {
-  // Muestra el texto recibido
-  mensaje.textContent = estado.texto;
-  // Esconde la barra si hubo error
-  barra.hidden = estado.error;
-  // Muestra el botón solo si hubo error
-  boton.hidden = !estado.error;
-// Fin de la función
+// Every time the main process sends a status, updates the screen
+window.encore.onStatus((status) => {
+  // Shows the received text
+  message.textContent = status.text;
+  // Hides the bar if there was an error
+  bar.hidden = status.error;
+  // Shows the button only if there was an error
+  button.hidden = !status.error;
+// End of the function
 });
 
-// Al presionar el botón, pide volver a intentar
-boton.addEventListener('click', () => window.encore.reintentar());
+// When the button is pressed, asks to try again
+button.addEventListener('click', () => window.encore.retry());

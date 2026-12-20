@@ -1,36 +1,36 @@
-// Módulo de Node para leer y escribir archivos
+// Node module to read and write files
 const fs = require('node:fs');
-// Módulo de Node para armar rutas que sirvan en Linux y en Windows
+// Node module to build paths that work on Linux and Windows
 const path = require('node:path');
-// "app" de Electron: nos dice en qué carpeta guardar los datos del usuario
+// Electron's "app": tells us where to save the user's data
 const { app } = require('electron');
 
-// Regresa la ruta completa de config.json
-function rutaConfig() {
-  // userData es la carpeta propia de la app (en Linux: ~/.config/Encore)
+// Returns the full path of config.json
+function configPath() {
+  // userData is the app's own folder (on Linux: ~/.config/Encore)
   return path.join(app.getPath('userData'), 'config.json');
 }
 
-// Lee la configuración guardada
-function leerConfig() {
-  // "try" intenta algo que puede fallar
+// Reads the saved settings
+function readConfig() {
+  // "try" attempts something that can fail
   try {
-    // Lee el archivo como texto y lo convierte en objeto de JavaScript
-    return JSON.parse(fs.readFileSync(rutaConfig(), 'utf8'));
-  // Si el archivo no existe (primera vez) o está dañado, caemos aquí
+    // Reads the file as text and turns it into a JavaScript object
+    return JSON.parse(fs.readFileSync(configPath(), 'utf8'));
+  // If the file does not exist (first run) or is damaged, we land here
   } catch {
-    // Regresamos los valores iniciales: todavía no ha iniciado sesión
+    // Returns the initial values: not signed in yet
     return { onboarded: false };
   }
 }
 
-// Guarda cambios sin borrar lo que ya había
-function guardarConfig(cambios) {
-  // Junta lo guardado con los cambios nuevos (los nuevos ganan)
-  const nueva = { ...leerConfig(), ...cambios };
-  // Lo escribe como texto JSON, con sangría de 2 espacios para que sea legible
-  fs.writeFileSync(rutaConfig(), JSON.stringify(nueva, null, 2));
+// Saves changes without erasing what was already there
+function saveConfig(changes) {
+  // Merges what was saved with the new changes (the new ones win)
+  const updated = { ...readConfig(), ...changes };
+  // Writes it as JSON text, indented with 2 spaces so it is readable
+  fs.writeFileSync(configPath(), JSON.stringify(updated, null, 2));
 }
 
-// Deja estas dos funciones disponibles para otros archivos
-module.exports = { leerConfig, guardarConfig };
+// Makes these two functions available to other files
+module.exports = { readConfig, saveConfig };

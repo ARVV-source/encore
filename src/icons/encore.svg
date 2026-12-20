@@ -1,13 +1,13 @@
-<!-- Ícono de Encore: el signo musical de repetición (dos puntos y dos barras) -->
+<!-- Encore icon: the musical repeat sign (two dots and two bars) -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Fondo naranja con esquinas redondas -->
+  <!-- Orange background with rounded corners -->
   <rect x="2" y="2" width="60" height="60" rx="14" fill="#f0a35e"/>
-  <!-- Punto de arriba -->
+  <!-- Top dot -->
   <circle cx="18" cy="25" r="5" fill="#17151c"/>
-  <!-- Punto de abajo -->
+  <!-- Bottom dot -->
   <circle cx="18" cy="39" r="5" fill="#17151c"/>
-  <!-- Barra delgada -->
+  <!-- Thin bar -->
   <rect x="29" y="13" width="4" height="38" fill="#17151c"/>
-  <!-- Barra gruesa -->
+  <!-- Thick bar -->
   <rect x="38" y="13" width="11" height="38" fill="#17151c"/>
 </svg>

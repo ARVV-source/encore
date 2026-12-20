@@ -1,290 +1,290 @@
-// Módulo de Node para leer archivos
+// Node module to read files
 const fs = require('node:fs');
-// "spawn" de Node: abre otro programa
+// Node's "spawn": starts another program
 const { spawn } = require('node:child_process');
-// Módulo de Node para armar rutas
+// Node module to build file paths
 const path = require('node:path');
-// Piezas de Electron: app (la aplicación), BrowserWindow (ventanas), components (módulo DRM de castLabs),
-// ipcMain (recibe mensajes de las páginas), session (cookies y sesión) y shell (abre el navegador normal)
+// Electron parts: app (the application), BrowserWindow (windows), components (castLabs DRM module),
+// ipcMain (receives messages from pages), session (cookies and session) and shell (opens the default browser)
 const { app, BrowserWindow, components, ipcMain, session, shell } = require('electron');
-// Nuestras funciones para leer y guardar config.json
-const { leerConfig, guardarConfig } = require('./config');
-// Nuestros textos en cada idioma
-const { idiomaActual, textos } = require('./textos');
-// Nuestro icono de la bandeja
-const { crearBandeja, mostrar } = require('./bandeja');
+// Our functions to read and save config.json
+const { readConfig, saveConfig } = require('./config');
+// Our UI strings in each language
+const { currentLanguage, strings } = require('./strings');
+// Our tray icon
+const { createTray, show } = require('./tray');
 
-// Página del reproductor
-const URL_REPRODUCTOR = 'https://music.apple.com';
-// Sesión con nombre; "persist:" hace que se guarde en disco y el login sobreviva al cerrar
-const PARTICION = 'persist:encore';
-// Tiempo máximo para preparar el DRM: 2 minutos, en milisegundos
-const ESPERA_MAXIMA = 120_000;
-// Marca que nos ponemos al reiniciar solos, para no reiniciar sin fin
-const MARCA_REINICIO = '--drm-recien-instalado';
-// Código que corre dentro de la página para cargar rápido las playlists grandes
-const CARGA_RAPIDA = fs.readFileSync(path.join(__dirname, 'carga-rapida.js'), 'utf8');
+// Player page
+const PLAYER_URL = 'https://music.apple.com';
+// Named session; "persist:" saves it to disk so the login survives closing the app
+const PARTITION = 'persist:encore';
+// Maximum time to prepare the DRM: 2 minutes, in milliseconds
+const MAX_WAIT = 120_000;
+// Flag we add when we restart ourselves, to avoid restarting forever
+const RESTART_FLAG = '--drm-just-installed';
+// Code that runs inside the page to load big playlists faster
+const FAST_LOAD = fs.readFileSync(path.join(__dirname, 'fast-load.js'), 'utf8');
 
-// Ventana chica (splash o bienvenida); empieza vacía
-let ventanaLocal = null;
-// Ventana del reproductor; empieza vacía
-let ventanaPrincipal = null;
-// Dice si estamos saliendo de verdad (true) o solo escondiendo la ventana (false)
-let saliendo = false;
+// Small window (splash or welcome); starts empty
+let localWindow = null;
+// Player window; starts empty
+let mainWindow = null;
+// True when we are really quitting; false when we only hide the window
+let quitting = false;
 
-// Opciones de seguridad iguales para todas las ventanas
-const SEGURIDAD = {
-  // La página y el preload viven en mundos separados
+// Same security options for every window
+const SECURITY = {
+  // The page and the preload live in separate worlds
   contextIsolation: true,
-  // La página no puede usar Node (leer archivos, etc.)
+  // The page cannot use Node (read files, etc.)
   nodeIntegration: false,
-  // La página corre encerrada por el sistema operativo
+  // The page runs inside the operating system's sandbox
   sandbox: true,
-// Fin de las opciones
+// End of the options
 };
 
-// Dice si una dirección es de Apple y usa https
-function esDeApple(direccion) {
-  // "try" porque la dirección puede venir mal escrita
+// Tells whether an address belongs to Apple and uses https
+function isAppleUrl(address) {
+  // "try" because the address may be malformed
   try {
-    // Separa la dirección en partes: protocolo y dominio
-    const { protocol, hostname } = new URL(direccion);
-    // Acepta apple.com y sus subdominios, como idmsa.apple.com
+    // Splits the address into parts: protocol and host
+    const { protocol, hostname } = new URL(address);
+    // Accepts apple.com and its subdomains, such as idmsa.apple.com
     return protocol === 'https:' && (hostname === 'apple.com' || hostname.endsWith('.apple.com'));
-  // Si no se pudo leer la dirección
+  // If the address could not be read
   } catch {
-    // No la damos por buena
+    // We do not trust it
     return false;
   }
 }
 
-// Abre una ventana chica con una de nuestras páginas locales
-function abrirVentanaLocal(archivo, ancho, alto) {
-  // Guarda la anterior para cerrarla después (si se cierra antes, la app se queda sin ventanas y termina)
-  const anterior = ventanaLocal;
-  // Crea la ventana nueva
-  const ventana = new BrowserWindow({
-    // Ancho en pixeles
-    width: ancho,
-    // Alto en pixeles
-    height: alto,
-    // Sin barra de título
+// Opens a small window with one of our local pages
+function openLocalWindow(file, width, height) {
+  // Keeps the previous one to close it later (closing it first would leave no windows and end the app)
+  const previous = localWindow;
+  // Creates the new window
+  const window = new BrowserWindow({
+    // Width in pixels
+    width,
+    // Height in pixels
+    height,
+    // No title bar
     frame: false,
-    // No se puede cambiar de tamaño
+    // Cannot be resized
     resizable: false,
-    // Mismo color que la página, para que no parpadee en blanco
+    // Same color as the page, so it does not flash white
     backgroundColor: '#17151c',
-    // Seguridad, más el preload que crea "window.encore"
-    webPreferences: { ...SEGURIDAD, preload: path.join(__dirname, 'preload.js') },
-  // Fin de las opciones de la ventana
+    // Security, plus the preload that creates "window.encore"
+    webPreferences: { ...SECURITY, preload: path.join(__dirname, 'preload.js') },
+  // End of the window options
   });
-  // La recordamos como la ventana local actual
-  ventanaLocal = ventana;
-  // Cuando se cierre, la olvidamos, pero solo si sigue siendo la actual
-  ventana.on('closed', () => { if (ventanaLocal === ventana) ventanaLocal = null; });
-  // Cierra la anterior si existía
-  anterior?.close();
-  // Carga la página y avisa cuando termine
-  return ventana.loadFile(path.join(__dirname, archivo));
+  // Remembers it as the current local window
+  localWindow = window;
+  // When it closes, forgets it, but only if it is still the current one
+  window.on('closed', () => { if (localWindow === window) localWindow = null; });
+  // Closes the previous one if it existed
+  previous?.close();
+  // Loads the page and reports when it finishes
+  return window.loadFile(path.join(__dirname, file));
 }
 
-// Manda un mensaje al splash, si sigue abierto
-function mostrarEstado(texto, error = false) {
-  // "?." evita un error si la ventana ya no existe
-  ventanaLocal?.webContents.send('splash:estado', { texto, error });
+// Sends a status message to the splash, if it is still open
+function showStatus(text, error = false) {
+  // "?." avoids an error if the window no longer exists
+  localWindow?.webContents.send('splash:status', { text, error });
 }
 
-// Espera el módulo DRM, pero se rinde si tarda demasiado
-async function esperarDRM() {
-  // Aquí guardamos el temporizador para poder cancelarlo
-  let temporizador;
-  // Promesa que falla cuando se acaba el tiempo
-  const limite = new Promise((_resolver, rechazar) => {
-    // Programa la falla
-    temporizador = setTimeout(() => rechazar(new Error('Se acabó el tiempo de espera')), ESPERA_MAXIMA);
-  // Fin de la promesa
+// Waits for the DRM module, but gives up if it takes too long
+async function waitForDrm() {
+  // Holds the timer so we can cancel it
+  let timer;
+  // Promise that fails when time runs out
+  const timeout = new Promise((_resolve, reject) => {
+    // Schedules the failure
+    timer = setTimeout(() => reject(new Error('Timed out')), MAX_WAIT);
+  // End of the promise
   });
-  // "try...finally" asegura que se limpie el temporizador
+  // "try...finally" makes sure the timer is cleared
   try {
-    // Gana lo que pase primero: el DRM listo o el límite de tiempo
-    return await Promise.race([components.whenReady(), limite]);
-  // Esto corre siempre, haya salido bien o mal
+    // Whatever happens first wins: DRM ready or the time limit
+    return await Promise.race([components.whenReady(), timeout]);
+  // This always runs, whether it went well or not
   } finally {
-    // Cancela el temporizador
-    clearTimeout(temporizador);
+    // Cancels the timer
+    clearTimeout(timer);
   }
 }
 
-// Cierra la app y la vuelve a abrir (app.relaunch truena en castLabs Electron 45.5.0 para Linux)
-function reiniciar() {
-  // "quit" ocurre al final, cuando las ventanas ya cerraron
+// Closes the app and opens it again (app.relaunch crashes in castLabs Electron 45.5.0 on Linux)
+function restart() {
+  // "quit" happens at the very end, after the windows are closed
   app.once('quit', () => {
-    // Si es un AppImage, hay que abrir ese archivo; si no, el mismo programa que está corriendo
-    const programa = process.env.APPIMAGE ?? process.execPath;
-    // Mismos argumentos de ahora, más la marca
-    const argumentos = [...process.argv.slice(1), MARCA_REINICIO];
-    // Suelta el candado de "una sola copia"; si no, la nueva creería que ya hay otra abierta
+    // For an AppImage we must open that file; otherwise, the same program that is running
+    const program = process.env.APPIMAGE ?? process.execPath;
+    // Same arguments as now, plus the flag
+    const args = [...process.argv.slice(1), RESTART_FLAG];
+    // Releases the single-instance lock; otherwise the new copy would think another one is open
     app.releaseSingleInstanceLock();
-    // Copia las variables de entorno para poder modificarlas
-    const entorno = { ...process.env };
-    // Electron agrega esta variable solo, y con ella la copia nueva truena al abrir
-    delete entorno.CHROME_DESKTOP;
-    // La copia nueva es independiente de esta; "unref" evita que esta la espere
-    spawn(programa, argumentos, { detached: true, stdio: 'ignore', env: entorno }).unref();
-  // Fin de lo que pasa al cerrar
+    // Copies the environment variables so we can change them
+    const env = { ...process.env };
+    // Electron adds this variable by itself, and with it the new copy crashes on launch
+    delete env.CHROME_DESKTOP;
+    // The new copy is independent from this one; "unref" keeps this one from waiting for it
+    spawn(program, args, { detached: true, stdio: 'ignore', env }).unref();
+  // End of what happens on quit
   });
-  // Empieza a cerrar
+  // Starts quitting
   app.quit();
 }
 
-// Prepara el DRM y decide qué pantalla sigue
-async function preparar() {
-  // Pone el splash en modo de carga
-  mostrarEstado(textos().preparando);
-  // Puede fallar, por ejemplo sin internet
+// Prepares the DRM and decides which screen comes next
+async function prepare() {
+  // Puts the splash in loading mode
+  showStatus(strings().preparing);
+  // This can fail, for example with no internet
   try {
-    // Espera a que el DRM esté listo
-    const resultados = await esperarDRM();
-    // "updated" significa que se acaba de descargar en este arranque
-    const recienInstalado = resultados.some((componente) => componente.status === 'updated');
-    // En Linux, un DRM recién descargado solo funciona después de reiniciar la app
-    if (process.platform === 'linux' && recienInstalado && !process.argv.includes(MARCA_REINICIO)) {
-      // Cierra esta copia y abre otra
-      reiniciar();
-      // No sigue con lo demás
+    // Waits until the DRM is ready
+    const results = await waitForDrm();
+    // "updated" means it was just downloaded in this launch
+    const justInstalled = results.some((component) => component.status === 'updated');
+    // On Linux, a freshly downloaded DRM only works after restarting the app
+    if (process.platform === 'linux' && justInstalled && !process.argv.includes(RESTART_FLAG)) {
+      // Closes this copy and opens another one
+      restart();
+      // Stops here
       return;
     }
-  // Si algo falló
+  // If something failed
   } catch (error) {
-    // Deja el detalle en la terminal
-    console.error('No se pudo preparar el DRM:', error, error.errors ?? '');
-    // Muestra el error y el botón de reintentar
-    mostrarEstado(textos().errorPreparar, true);
-    // No sigue: nunca se abre el reproductor sin DRM
+    // Leaves the details in the terminal
+    console.error('Could not prepare the DRM:', error, error.errors ?? '');
+    // Shows the error and the retry button
+    showStatus(strings().prepareError, true);
+    // Stops here: the player never opens without DRM
     return;
   }
-  // Si cerraron el splash mientras cargaba, no abre nada más
-  if (!ventanaLocal) return;
-  // Si ya inició sesión alguna vez, va directo al reproductor
-  if (leerConfig().onboarded) abrirReproductor();
-  // Si es la primera vez, muestra la bienvenida
-  else await abrirVentanaLocal('welcome.html', 460, 320);
+  // If the splash was closed while loading, opens nothing else
+  if (!localWindow) return;
+  // If the user already signed in once, goes straight to the player
+  if (readConfig().onboarded) openPlayer();
+  // On first run, shows the welcome screen
+  else await openLocalWindow('welcome.html', 460, 320);
 }
 
-// Abre la ventana del reproductor
-function abrirReproductor() {
-  // Si ya está abierta, no abre otra
-  if (ventanaPrincipal) return;
-  // Crea la ventana
-  ventanaPrincipal = new BrowserWindow({
-    // Ancho inicial
+// Opens the player window
+function openPlayer() {
+  // If it is already open, does not open another one
+  if (mainWindow) return;
+  // Creates the window
+  mainWindow = new BrowserWindow({
+    // Initial width
     width: 1200,
-    // Alto inicial
+    // Initial height
     height: 800,
-    // Ancho mínimo
+    // Minimum width
     minWidth: 480,
-    // Alto mínimo
+    // Minimum height
     minHeight: 500,
-    // Nombre de la ventana
+    // Window name
     title: 'Encore',
-    // Esconde el menú (se ve con la tecla Alt)
+    // Hides the menu bar (the Alt key shows it)
     autoHideMenuBar: true,
-    // Fondo mientras carga
+    // Background while loading
     backgroundColor: '#17151c',
-    // Icono de la ventana
-    icon: path.join(__dirname, 'iconos', 'encore.png'),
-    // Seguridad y sesión guardada en disco; sin preload, porque es una página ajena
-    webPreferences: { ...SEGURIDAD, partition: PARTICION },
-  // Fin de las opciones
+    // Window icon
+    icon: path.join(__dirname, 'icons', 'encore.png'),
+    // Security and a session saved to disk; no preload, because it is a third-party page
+    webPreferences: { ...SECURITY, partition: PARTITION },
+  // End of the options
   });
-  // Al presionar la X, esconde la ventana y la música sigue; solo se cierra si elegiste "Salir"
-  ventanaPrincipal.on('close', (evento) => {
-    // Si estamos saliendo de verdad, deja que se cierre
-    if (saliendo) return;
-    // Cancela el cierre
-    evento.preventDefault();
-    // Esconde la ventana
-    ventanaPrincipal.hide();
-  // Fin de lo que pasa con la X
+  // Pressing X hides the window and the music keeps playing; it only closes when you choose "Quit"
+  mainWindow.on('close', (event) => {
+    // If we are really quitting, lets it close
+    if (quitting) return;
+    // Cancels the close
+    event.preventDefault();
+    // Hides the window
+    mainWindow.hide();
+  // End of what happens on X
   });
-  // Al cerrarse, la olvidamos
-  ventanaPrincipal.on('closed', () => { ventanaPrincipal = null; });
-  // Con música sonando, la página pide confirmar antes de salir y Electron se queda sin cerrar;
-  // "preventDefault" ignora esa petición y deja que la ventana se cierre
-  ventanaPrincipal.webContents.on('will-prevent-unload', (evento) => evento.preventDefault());
-  // Cada vez que carga la página, le agrega la carga rápida de playlists
-  ventanaPrincipal.webContents.on('dom-ready', () => {
-    // Corre el archivo carga-rapida.js en la página; los errores van a la terminal
-    ventanaPrincipal.webContents.executeJavaScript(CARGA_RAPIDA).catch((error) => console.error('Carga rápida:', error.message));
-  // Fin de lo que pasa al cargar
+  // When it closes, forgets it
+  mainWindow.on('closed', () => { mainWindow = null; });
+  // While music plays, the page asks to confirm before leaving and Electron never closes;
+  // "preventDefault" ignores that request and lets the window close
+  mainWindow.webContents.on('will-prevent-unload', (event) => event.preventDefault());
+  // Every time the page loads, adds the fast playlist loading to it
+  mainWindow.webContents.on('dom-ready', () => {
+    // Runs fast-load.js in the page; errors go to the terminal
+    mainWindow.webContents.executeJavaScript(FAST_LOAD).catch((error) => console.error('Fast load:', error.message));
+  // End of what happens on load
   });
-  // Pone el icono junto al reloj
-  crearBandeja(ventanaPrincipal);
-  // Decide qué hacer cuando la página quiere abrir otra ventana
-  ventanaPrincipal.webContents.setWindowOpenHandler(({ url }) => {
-    // Las de Apple (por ejemplo, el login) se abren dentro de la app
-    if (esDeApple(url)) return { action: 'allow' };
-    // Las demás páginas web van al navegador normal
+  // Puts the icon next to the clock
+  createTray(mainWindow);
+  // Decides what to do when the page wants to open another window
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    // Apple pages (for example, the login) open inside the app
+    if (isAppleUrl(url)) return { action: 'allow' };
+    // Other web pages go to the default browser
     if (/^https?:/.test(url)) shell.openExternal(url);
-    // Y no se abren aquí
+    // And they do not open here
     return { action: 'deny' };
-  // Fin de la regla
+  // End of the rule
   });
-  // Carga el reproductor; si falla, lo anota en la terminal
-  ventanaPrincipal.loadURL(URL_REPRODUCTOR).catch((error) => console.error('No cargó la página:', error.message));
-  // Cierra el splash o la bienvenida
-  ventanaLocal?.close();
+  // Loads the player; if it fails, logs it in the terminal
+  mainWindow.loadURL(PLAYER_URL).catch((error) => console.error('Page did not load:', error.message));
+  // Closes the splash or the welcome screen
+  localWindow?.close();
 }
 
-// Detecta cuando se inicia sesión por primera vez
-function vigilarInicioDeSesion() {
-  // Toma las cookies de nuestra sesión
-  const { cookies } = session.fromPartition(PARTICION);
-  // Corre cada vez que una cookie cambia
-  cookies.on('changed', (_evento, cookie, _causa, eliminada) => {
-    // "media-user-token" es la cookie que aparece al iniciar sesión; ignora las demás
-    if (eliminada || cookie.name !== 'media-user-token' || !cookie.value) return;
-    // Recuerda que ya no hay que mostrar la bienvenida
-    if (!leerConfig().onboarded) guardarConfig({ onboarded: true });
-    // Guarda las cookies en disco de inmediato
+// Detects the first sign-in
+function watchSignIn() {
+  // Takes the cookies of our session
+  const { cookies } = session.fromPartition(PARTITION);
+  // Runs every time a cookie changes
+  cookies.on('changed', (_event, cookie, _cause, removed) => {
+    // "media-user-token" is the cookie that appears on sign-in; ignores the others
+    if (removed || cookie.name !== 'media-user-token' || !cookie.value) return;
+    // Remembers that the welcome screen is no longer needed
+    if (!readConfig().onboarded) saveConfig({ onboarded: true });
+    // Saves the cookies to disk right away
     cookies.flushStore();
-  // Fin de la función
+  // End of the function
   });
 }
 
-// Cuando una página local pide sus textos, le responde con el idioma actual
-ipcMain.on('textos', (evento) => { evento.returnValue = { idioma: idiomaActual(), textos: textos() }; });
-// Cuando se presiona "Reintentar", vuelve a preparar
-ipcMain.on('splash:reintentar', preparar);
-// Cuando se presiona "Iniciar sesión", abre el reproductor
-ipcMain.on('welcome:iniciar-sesion', abrirReproductor);
-// Cuando ya no hay ventanas, termina la app
+// When a local page asks for its strings, answers with the current language
+ipcMain.on('strings', (event) => { event.returnValue = { language: currentLanguage(), strings: strings() }; });
+// When "Retry" is pressed, prepares again
+ipcMain.on('splash:retry', prepare);
+// When "Sign in" is pressed, opens the player
+ipcMain.on('welcome:sign-in', openPlayer);
+// When there are no windows left, ends the app
 app.on('window-all-closed', () => app.quit());
-// Justo antes de salir, avisa que el cierre es de verdad
-app.on('before-quit', () => { saliendo = true; });
+// Right before quitting, marks the quit as real
+app.on('before-quit', () => { quitting = true; });
 
-// Pide ser la única copia abierta; regresa false si ya hay otra
+// Asks to be the only open copy; returns false if another one exists
 if (!app.requestSingleInstanceLock()) {
-  // Ya hay una abierta: esta se cierra
+  // Another copy is open: this one quits
   app.quit();
-// Esta es la única copia
+// This is the only copy
 } else {
-  // Si intentas abrir otra, muestra la que ya está
+  // If you try to open another one, shows the one that is already open
   app.on('second-instance', () => {
-    // El reproductor si ya existe; si no, el splash o la bienvenida
-    const ventana = ventanaPrincipal ?? ventanaLocal;
-    // La pone al frente
-    if (ventana) mostrar(ventana);
-  // Fin de la función
+    // The player if it exists; otherwise, the splash or the welcome screen
+    const window = mainWindow ?? localWindow;
+    // Brings it to the front
+    if (window) show(window);
+  // End of the function
   });
-  // Cuando Electron está listo, empieza todo
+  // When Electron is ready, everything starts
   app.whenReady().then(async () => {
-    // Empieza a vigilar el login
-    vigilarInicioDeSesion();
-    // Muestra el splash y espera a que cargue
-    await abrirVentanaLocal('splash.html', 360, 220);
-    // Prepara el DRM
-    await preparar();
-  // Fin del arranque
+    // Starts watching for the sign-in
+    watchSignIn();
+    // Shows the splash and waits for it to load
+    await openLocalWindow('splash.html', 360, 220);
+    // Prepares the DRM
+    await prepare();
+  // End of the startup
   });
 }

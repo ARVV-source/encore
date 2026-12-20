@@ -1,6 +1,6 @@
-# Paquetes descargados
+# Downloaded packages
 node_modules/
-# Instaladores generados
+# Generated installers
 dist/
-# Notas personales de trabajo: no van al repo público
+# Personal work notes: kept out of the public repo
 CLAUDE.md
