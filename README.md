@@ -5,7 +5,7 @@
 <h1 align="center">Encore</h1>
 
 <p align="center">
-  A lightweight desktop music player for <b>Windows</b> and <b>Linux</b> that works with your Apple Music subscription.<br>
+  A desktop music player for <b>Windows</b> and <b>Linux</b> that works with your Apple Music subscription.<br>
   Full-song playback, tray controls and media keys, in its own window.
 </p>
 
@@ -18,7 +18,7 @@
 
 ## Why Encore?
 
-There is no official Apple Music app for Linux, and on Windows some people prefer something lighter. Encore opens the Apple Music web player in a dedicated window and adds what a browser tab can't do: it lives in the system tray, answers your keyboard's media keys and keeps playing when you close the window.
+There is no official Apple Music app for Linux. On Windows, Encore is an alternative if the official app gives you trouble, or if you want the same app on Windows and Linux. Encore opens the Apple Music web player in a dedicated window and adds what a browser tab can't do: it lives in the system tray, answers your keyboard's media keys and keeps playing when you close the window.
 
 ## Features
 
