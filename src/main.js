@@ -267,6 +267,10 @@ app.on('window-all-closed', () => app.quit());
 // Right before quitting, marks the quit as real
 app.on('before-quit', () => { quitting = true; });
 
+// On Windows the GPU process used ~360 MB on Home; drawing without it saves ~30% RAM for a little more CPU
+// (not on Linux: there the extra CPU costs laptop battery). Must run before the app is ready
+if (process.platform === 'win32') app.disableHardwareAcceleration();
+
 // Asks to be the only open copy; returns false if another one exists
 if (!app.requestSingleInstanceLock()) {
   // Another copy is open: this one quits
