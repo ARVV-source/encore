@@ -1,0 +1,16 @@
+/* Styles added to the player page to save CPU, GPU and battery */
+/* Measured on the Home screen while playing: about 50% CPU without them, about 25% with them */
+
+/* Each section of a page (a shelf of albums, playlists, etc.) */
+[data-testid="section-container"] {
+  /* Chromium skips drawing the sections that are off screen */
+  content-visibility: auto;
+  /* Size assumed for a section before it is drawn (real ones measure about 330 px), so the scroll bar barely jumps */
+  contain-intrinsic-size: auto 330px;
+}
+
+/* Animated covers (not music videos, which use another player): they play nonstop and force a redraw of the whole page on every video frame */
+amp-ambient-video {
+  /* Hidden: the still cover underneath stays visible. "!important" wins over the page's own styles */
+  visibility: hidden !important;
+}

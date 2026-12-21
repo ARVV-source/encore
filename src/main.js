@@ -24,6 +24,8 @@ const MAX_WAIT = 120_000;
 const RESTART_FLAG = '--drm-just-installed';
 // Code that runs inside the page to load big playlists faster
 const FAST_LOAD = fs.readFileSync(path.join(__dirname, 'fast-load.js'), 'utf8');
+// Styles added to the page to save CPU and battery (see light.css)
+const LIGHT_CSS = fs.readFileSync(path.join(__dirname, 'light.css'), 'utf8');
 
 // Small window (splash or welcome); starts empty
 let localWindow = null;
@@ -212,10 +214,12 @@ function openPlayer() {
   // While music plays, the page asks to confirm before leaving and Electron never closes;
   // "preventDefault" ignores that request and lets the window close
   mainWindow.webContents.on('will-prevent-unload', (event) => event.preventDefault());
-  // Every time the page loads, adds the fast playlist loading to it
+  // Every time the page loads, adds the fast playlist loading and the light styles to it
   mainWindow.webContents.on('dom-ready', () => {
     // Runs fast-load.js in the page; errors go to the terminal
     mainWindow.webContents.executeJavaScript(FAST_LOAD).catch((error) => console.error('Fast load:', error.message));
+    // Adds light.css to the page; errors go to the terminal
+    mainWindow.webContents.insertCSS(LIGHT_CSS).catch((error) => console.error('Light styles:', error.message));
   // End of what happens on load
   });
   // Puts the icon next to the clock
