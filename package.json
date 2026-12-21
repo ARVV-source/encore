@@ -2,7 +2,7 @@
   "name": "encore",
   "productName": "Encore",
   "desktopName": "encore.desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Desktop music player for Windows and Linux with DRM playback, tray controls and media keys",
   "author": "ARVV-source",
   "license": "GPL-3.0-or-later",
