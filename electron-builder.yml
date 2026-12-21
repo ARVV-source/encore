@@ -33,3 +33,19 @@ msi:
   createDesktopShortcut: true
   # Creates a Start menu shortcut
   createStartMenuShortcut: true
+# Linux options
+linux:
+  # Program icon for the app menu and the window
+  icon: src/icons/encore.png
+  # Group where the app shows up in the app menu
+  category: AudioVideo
+  # Writes desktopName from package.json into the .desktop file, so the desktop links the window to its icon
+  syncDesktopName: true
+  # Package type: a single file that runs on most distributions without installing
+  target:
+    # .AppImage file
+    - AppImage
+# .AppImage options
+appImage:
+  # File name; ${version} becomes the version from package.json
+  artifactName: Encore-${version}.AppImage

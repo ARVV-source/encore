@@ -1,6 +1,7 @@
 {
   "name": "encore",
   "productName": "Encore",
+  "desktopName": "encore.desktop",
   "version": "0.1.0",
   "description": "Desktop music player for Windows and Linux with DRM playback, tray controls and media keys",
   "author": "ARVV-source",
@@ -17,7 +18,8 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win"
+    "build": "electron-builder --win",
+    "build:linux": "electron-builder --linux"
   },
   "devDependencies": {
     "electron": "github:castlabs/electron-releases#v45.5.0+wvcus",

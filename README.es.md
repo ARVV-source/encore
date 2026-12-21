@@ -115,6 +115,16 @@ npm start
 
 Encore usa [Electron for Content Security](https://github.com/castlabs/electron-releases) de castLabs, una versión de Electron que incluye Widevine. `npm install` la baja por ti.
 
+### Armar el AppImage de Linux
+
+En Linux no hace falta firmar nada. Corre:
+
+```bash
+npm run build:linux
+```
+
+El AppImage queda en `dist/`.
+
 ### Armar tus propios instaladores de Windows
 
 > **¿Solo quieres usar Encore? Sáltate esto.** Los instaladores de la página de [Releases](https://github.com/ARVV-source/encore/releases) ya vienen firmados y reproducen canciones completas para todos.
