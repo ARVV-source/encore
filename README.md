@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ARVV-source/encore/releases/latest"><b>⬇ Download</b></a> ·
+  <a href="https://github.com/ARVV-source/terreverte-encore/releases/latest"><b>⬇ Download</b></a> ·
   <a href="README.es.md">Leer en español</a>
 </p>
 
@@ -38,7 +38,7 @@ There is no official Apple Music app for Linux. On Windows, Encore is an alterna
 
 ## Install
 
-Go to the [latest release](https://github.com/ARVV-source/encore/releases/latest) and download the file for your system.
+Go to the [latest release](https://github.com/ARVV-source/terreverte-encore/releases/latest) and download the file for your system.
 
 ### Windows
 
@@ -107,8 +107,8 @@ To also remove your session and settings, delete the folder listed under [Privac
 You need [Node.js](https://nodejs.org/) 20 or newer and Git.
 
 ```bash
-git clone https://github.com/ARVV-source/encore.git
-cd encore
+git clone https://github.com/ARVV-source/terreverte-encore.git
+cd terreverte-encore
 npm install
 npm start
 ```
@@ -127,7 +127,7 @@ The AppImage is created in `dist/`.
 
 ### Building your own Windows installers
 
-> **Just want to use Encore? Skip this.** The installers on the [Releases](https://github.com/ARVV-source/encore/releases) page are already signed and play full songs for everyone.
+> **Just want to use Encore? Skip this.** The installers on the [Releases](https://github.com/ARVV-source/terreverte-encore/releases) page are already signed and play full songs for everyone.
 
 On Windows, Widevine only plays full songs if the app is **VMP-signed**. If you build Encore yourself, you sign it with your own free account on castLabs' [EVS service](https://github.com/castlabs/electron-releases/wiki/EVS):
 

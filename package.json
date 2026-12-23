@@ -6,13 +6,13 @@
   "description": "Desktop music player for Windows and Linux with DRM playback, tray controls and media keys",
   "author": "ARVV-source",
   "license": "GPL-3.0-or-later",
-  "homepage": "https://github.com/ARVV-source/encore#readme",
+  "homepage": "https://github.com/ARVV-source/terreverte-encore#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ARVV-source/encore.git"
+    "url": "git+https://github.com/ARVV-source/terreverte-encore.git"
   },
   "bugs": {
-    "url": "https://github.com/ARVV-source/encore/issues"
+    "url": "https://github.com/ARVV-source/terreverte-encore/issues"
   },
   "main": "src/main.js",
   "private": true,
